@@ -137,40 +137,11 @@ function stopListeningForOpenExternal() {
 }
 
 let CTX = null
-const ROOM_KEY = 'makeRoomAutomatically'
-let roomCleanup = null
-let roomClosing = false
-let roomAfterClosing = null
 
-function roomWanted(ctx) {
-  try {
-    if (ctx?.storage) return ctx.storage.get(ROOM_KEY, true) !== false
-    return window.localStorage.getItem('omniscience.' + ROOM_KEY) !== '0'
-  } catch {
-    return false
-  }
-}
-
-function setRoomWanted(ctx, on) {
-  try {
-    if (ctx?.storage) ctx.storage.set(ROOM_KEY, on)
-    else window.localStorage.setItem('omniscience.' + ROOM_KEY, on ? '1' : '0')
-  } catch { /* storage unavailable */ }
-}
-
-function RoomSettings() {
-  const [on, setOn] = useState(roomWanted(CTX))
+function OmniscienceSettings() {
   return jsx('div', { style: { display: 'grid', gap: 16, padding: 16 }, children: [
     // The build chip leads the page: the line a bug report asks for, where settings are read.
     jsx(VersionChip, { key: 'version' }),
-    jsx('label', { key: 'room', style: { display: 'flex', gap: 8 }, children: [
-      jsx('input', { key: 'input', type: 'checkbox', checked: on, onChange: event => {
-        const next = event.target.checked
-        setRoomWanted(CTX, next)
-        setOn(next)
-      } }),
-      'Make room automatically',
-    ] }),
     jsx(ViewerSwitch, { key: 'viewer' }),
     jsx(RestartViewerButton, { key: 'restart' }),
     jsx(AlertsSwitch, { key: 'alerts' }),
@@ -364,150 +335,6 @@ function AlertsSwitch() {
     jsx('p', { key: 'hint', style: { margin: 0, opacity: 0.7, fontSize: 12 },
       children: 'Off: no failure pop-up; recording and the Concerns page continue.' }),
   ] })
-}
-
-// The shell unmounts the status bar when disabled. A missing shell is unknown,
-// not evidence that the bar is hidden (for example, during disposal).
-function statusbarVisible() {
-  const shell = document.querySelector('[data-contrib-shell]')
-  return shell ? Boolean(shell.querySelector('[data-slot="statusbar"]')) : null
-}
-
-function sidebarButton(side) {
-  // The host emits no tool id. The right tool has a tour marker; the left tool
-  // is the sidebar glyph in the fixed left cluster.
-  const selector = side === 'left'
-    ? '[data-titlebar-cluster="left"] button:has(.codicon-layout-sidebar-left)'
-    : 'button[data-tour="right-pane-toggle"]'
-  return document.querySelector(selector)
-}
-
-// Whether a side reads as open, in a form that only changes when the side does. The browser-hosted
-// shell reports aria-expanded; otherwise the label says Show or Hide, but the host appends the
-// unread count (" · 3 unread") to whichever button sits on the chats side, so only the part before
-// it is compared. Comparing the whole label skipped the restore whenever a chat got a new message.
-function sidebarState(side) {
-  const button = sidebarButton(side)
-  if (!button) return null
-  const expanded = button.getAttribute('aria-expanded')
-  if (expanded === 'true' || expanded === 'false') return 'expanded:' + expanded
-  const label = button.getAttribute('aria-label')
-  return label ? label.split(' · ')[0] : null
-}
-
-// A hidden tab stops animation frames; the timer keeps a wait from hanging until it is shown again.
-function nextFrame() {
-  return new Promise(resolve => {
-    requestAnimationFrame(resolve)
-    setTimeout(resolve, 100)
-  })
-}
-
-async function afterHostCommit() {
-  await nextFrame()
-  await nextFrame()
-}
-
-// Wait for the host to commit, then until the page width has held still for 150ms, never less
-// than 200ms in all and at most 800ms, so a slow machine or a pane whose animation starts late is
-// not mistaken for "nothing moved".
-async function settled(element) {
-  await afterHostCommit()
-  const start = Date.now()
-  let stableSince = start
-  let last = element?.getBoundingClientRect().width
-  while (Date.now() - start < 800) {
-    await nextFrame()
-    const width = element?.getBoundingClientRect().width
-    const now = Date.now()
-    if (width !== last) {
-      last = width
-      stableSince = now
-    } else if (now - start >= 200 && now - stableSince >= 150) {
-      return
-    }
-  }
-}
-
-// Run a host action now. When the shell is not mounted yet (early startup), try once more a second
-// later while the page is still open. Returns true or false at once, or a promise of it on a retry.
-function runWhenReady(ctx, action, stillOpen) {
-  const first = ctx.runAction(action)
-  if (first?.reason !== 'unavailable') return first?.ok === true
-  console.info(`[omniscience] ${action} is not ready yet; trying once more in a second`)
-  return new Promise(resolve => setTimeout(resolve, 1000))
-    .then(() => stillOpen() && ctx.runAction(action)?.ok === true)
-}
-
-function makeRoom(ctx, page) {
-  if (!roomWanted(ctx) || typeof ctx?.runAction !== 'function') return () => {}
-  if (roomCleanup) {
-    if (!roomClosing) return () => {}
-    let cancelled = false
-    let nextCleanup = null
-    roomAfterClosing = () => { if (!cancelled) nextCleanup = makeRoom(ctx, page) }
-    return () => { cancelled = true; nextCleanup?.() }
-  }
-  const sides = []
-  let active = true
-  const status = statusbarVisible() === true ? runWhenReady(ctx, 'view.toggleStatusbar', () => active) : false
-  let hidden = status === true
-  let pending = true
-  // Put back what this page hid even if the preference was switched off meanwhile; the preference
-  // only decides whether to make room on the way in.
-  const restoreSides = () => {
-    for (const { side, action, state } of sides.splice(0)) {
-      if (sidebarState(side) === state) ctx.runAction(action)
-    }
-  }
-  const cleanup = () => {
-    if (!active) return
-    active = false
-    roomClosing = pending
-    if (hidden && statusbarVisible() === false) ctx.runAction('view.toggleStatusbar')
-    restoreSides()
-    if (!pending) roomCleanup = null
-  }
-  roomCleanup = cleanup
-  ;(async () => {
-    if (status instanceof Promise) hidden = await status
-    for (const [side, action] of [['left', 'view.toggleSidebar'], ['right', 'view.toggleRightSidebar']]) {
-      if (!active || !roomWanted(ctx)) break
-      const element = page.current
-      const beforeState = sidebarState(side)
-      const before = element?.getBoundingClientRect().width
-      if (!beforeState || !Number.isFinite(before) || before <= 0) continue
-      const ran = runWhenReady(ctx, action, () => active)
-      if (!(ran instanceof Promise ? await ran : ran)) continue
-      await settled(element)
-      const after = element.getBoundingClientRect().width
-      const state = sidebarState(side)
-      // A docked side gives its width back to the page. A side that floats over the page (overlay
-      // panes) gives none, so there only the host's own aria-expanded going from true to false
-      // counts; a label change alone cannot tell closing an overlay from opening one.
-      const grew = Number.isFinite(after) && after - before >= 40
-      const closed = beforeState === 'expanded:true' && state === 'expanded:false'
-      if (state && state !== beforeState && (grew || closed)) {
-        sides.push({ side, action, state })
-      } else if (state !== beforeState) {
-        // Revert a probe that opened a side or could not be identified safely. A probe that changed
-        // nothing the page can see (pinning an overlay that was already showing) is left alone:
-        // reverting that one would hide the pane without recording it for restoration.
-        ctx.runAction(action)
-        await afterHostCommit()
-      }
-      if (!active) restoreSides()
-    }
-    pending = false
-    if (!active) {
-      roomCleanup = null
-      roomClosing = false
-      const restart = roomAfterClosing
-      roomAfterClosing = null
-      restart?.()
-    }
-  })()
-  return cleanup
 }
 
 // The viewer answers only with its per-launch key, and Hermes hands it to us behind its own
@@ -752,7 +579,6 @@ function viewerSrc(session, token, extra) {
 
 function OmnisciencePage() {
   const page = useRef(null)
-  useEffect(() => makeRoom(CTX, page), [])
   const key = useViewerKey()
   // One recovery per mounted page: the frame's failure reports and the health probe both go
   // through it, and a manual Retry resets its give-up count.
@@ -906,23 +732,12 @@ export default {
     CTX = ctx
     ctx.onDispose?.(() => {
       stopListeningForOpenExternal()
-      roomAfterClosing = null
-      roomCleanup?.()
       const dispose = paneDisposer
       paneDisposer = null
       if (dispose) dispose()
       CTX = null
     })
-    ctx.registerSettingsPage?.({ id: 'preferences', title: 'Omniscience', render: () => jsx(RoomSettings, {}) })
-    if (!ctx.registerSettingsPage) ctx.register({
-      id: 'make-room-setting',
-      area: 'palette',
-      data: {
-        id: 'omniscience.toggleMakeRoom',
-        label: 'Omniscience: Turn automatic room on or off',
-        run: () => setRoomWanted(ctx, !roomWanted(ctx)),
-      },
-    })
+    ctx.registerSettingsPage?.({ id: 'preferences', title: 'Omniscience', render: () => jsx(OmniscienceSettings, {}) })
     ctx.register({
       id: 'page',
       area: 'routes',

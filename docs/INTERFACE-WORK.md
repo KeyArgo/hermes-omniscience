@@ -1,7 +1,8 @@
 # Omniscience interface work in progress
 
-> **Applies to:** Omniscience 1.0.0 · written at commit 0182d1d
-> **Revised:** 2026-11-19 · **Body hash:** dde8c5dc
+> **Applies to:** Omniscience 1.0.0 · written at commit 4390f56
+> **Revised:** 2026-12-01 · **Body hash:** a0fa7b84
+
 
 
 
@@ -168,9 +169,9 @@ current as fixes land; report tests and unresolved issues against the exact comm
 - The first-run tour dismissal is saved by the authenticated viewer so it can survive an opaque
   Hermes frame reload; Help includes optional subject lessons. The compact header now applies up
   to 1750 px to leave more vertical room. These changes need verification in the real Desktop.
-- Make room uses only the host's public plugin actions (`ctx.runAction`, Hermes v0.23.2+) to hide
-  and restore the status bar and sidebars; it never writes host-owned layout storage. It still needs
-  checking in the real Desktop on Linux and Windows.
+- Make room was removed after the catalog review of 2026-11-30: deciding what to hide and restore
+  meant reading Hermes' internal markup (shell slots, titlebar buttons, aria state), which is not a
+  public interface. The page no longer changes the host's layout.
 
 - Run meaningful browser interaction checks in an actual opaque-origin frame, plus frontend and
   Python checks appropriate to the changes. Verify built `viewer_app/static` matches web source.

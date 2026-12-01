@@ -65,7 +65,12 @@ def defaults() -> dict:
 def path_for(db_path: str | None) -> str:
     """``.../omniscience/events.db`` -> ``.../omniscience/prefs.json``."""
     if not db_path:
-        hermes_home = os.environ.get("HERMES_HOME") or os.path.expanduser("~/.hermes")
+        try:
+            from hermes_constants import get_hermes_home
+
+            hermes_home = str(get_hermes_home())
+        except Exception:
+            hermes_home = os.environ.get("HERMES_HOME") or os.path.expanduser("~/.hermes")
         return os.path.join(hermes_home, "plugin-data", "omniscience", PREF_FILE_NAME)
     return os.path.join(os.path.dirname(os.path.abspath(db_path)), PREF_FILE_NAME)
 

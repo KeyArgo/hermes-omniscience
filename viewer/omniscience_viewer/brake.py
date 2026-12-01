@@ -68,13 +68,24 @@ def find_run(payload: object, session_id: str) -> str | None:
     return None
 
 
+class _RefuseRedirect(urllib.request.HTTPRedirectHandler):
+    """urllib re-sends the Authorization header to wherever a redirect points; the token must
+    reach the configured run API and nothing else, so a redirect is answered as an error."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_RefuseRedirect)
+
+
 def _request(url: str, token: str, method: str = "GET", body: dict | None = None):
     data = json.dumps(body).encode("utf-8") if body is not None else None
     request = urllib.request.Request(url, data=data, method=method)
     request.add_header("Authorization", f"Bearer {token}")
     if data is not None:
         request.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
+    with _OPENER.open(request, timeout=TIMEOUT_S) as response:
         return json.loads(response.read().decode("utf-8") or "{}")
 
 

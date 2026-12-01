@@ -1,7 +1,8 @@
 # Omniscience — User Guide
 
-> **Applies to:** Omniscience 1.0.0 · written at commit 2a315ae
-> **Revised:** 2026-11-26 · **Body hash:** dc02dfd9
+> **Applies to:** Omniscience 1.0.0 · written at commit 4390f56
+> **Revised:** 2026-12-01 · **Body hash:** 85734879
+
 
 
 
@@ -417,17 +418,10 @@ layout, drawn smaller. The choice is remembered for the mode you made it in (the
 docked Hermes pane each keep their own), and **Reset view** leaves it alone: how large the page
 draws is not part of the view Reset view restores.
 
-### Make room
+### More room for the map
 
-Inside the Hermes desktop app, opening the Omniscience page hides the Hermes status bar, the left
-sidebar and the right pane, so the map gets the most room.
-
-Leaving the page puts back exactly what it hid. A side that was already closed stays closed, and a
-side you reopened yourself while you were on the page is left as you set it.
-
-Turn it off in Hermes Settings → Omniscience → **Make room automatically**. Turning it off while the
-page is open still puts things back when you leave. It applies only inside the Hermes desktop app,
-not in the browser view.
+The Omniscience page does not change Hermes' own layout. To give the map more room, close the
+Hermes sidebars or the status bar yourself; Hermes keeps them as you set them.
 
 ### The viewer on/off switch
 

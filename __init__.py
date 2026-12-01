@@ -6,7 +6,6 @@ import logging
 import os
 import urllib.parse
 import socket
-import sys
 import ipaddress
 from pathlib import Path
 
@@ -37,6 +36,7 @@ HOOKS = (
 )
 
 _store = None
+_home = None  # set by register(): the profile home Hermes loaded this copy for
 _notices = None
 _paused = None
 _ctx = None
@@ -44,12 +44,31 @@ _ctx = None
 _NOTICE_HOOKS = frozenset({"pre_llm_call", "pre_api_request", "post_api_request", "api_request_error", "post_tool_call"})
 
 
+def _resolve_hermes_home() -> str:
+    """The Hermes home of the profile this call runs for, as Hermes resolves it.
+
+    One gateway serves several profiles and its environment holds only the launch profile's
+    ``HERMES_HOME``; ``get_hermes_home()`` honours the profile Hermes has bound for this load.
+    The environment fallback is for a Hermes build that does not ship ``hermes_constants``.
+    """
+    try:
+        from hermes_constants import get_hermes_home
+
+        return str(get_hermes_home())
+    except Exception:
+        return os.environ.get("HERMES_HOME") or os.path.expanduser("~/.hermes")
+
+
+def _hermes_home() -> str:
+    """The profile home fixed at register(), when Hermes bound this copy of the plugin to it."""
+    return _home or _resolve_hermes_home()
+
+
 def _db_path() -> str:
     override = os.environ.get("OMNISCIENCE_DB")
     if override:
         return override
-    home = os.environ.get("HERMES_HOME") or os.path.expanduser("~/.hermes")
-    return os.path.join(home, "plugin-data", "omniscience", "events.db")
+    return os.path.join(_hermes_home(), "plugin-data", "omniscience", "events.db")
 
 
 def _make_callback(hook_name):
@@ -93,11 +112,10 @@ def _state_db_path() -> str:
     """Hermes' own store for the profile running this process — never another one's.
 
     The plugin may sit in a shared or symlinked checkout, so where this file lives says nothing
-    about which profile is active; ``HERMES_HOME`` is what Hermes sets for it. Deriving the path
+    about which profile is active; Hermes' own resolution (``_hermes_home``) is. Deriving the path
     from the plugin's location used to reach another profile's chats when the install was shared.
     """
-    home = os.environ.get("HERMES_HOME") or os.path.expanduser("~/.hermes")
-    return os.path.join(home, "state.db")
+    return os.path.join(_hermes_home(), "state.db")
 
 
 def _is_loopback_host(host: str) -> bool:
@@ -325,17 +343,17 @@ def _insight_module():
     """The insight module as a package import: it reads its neighbours (``db``, ``usage``)."""
     import importlib
 
+    # Imported under this plugin's own package name (``<plugin>.viewer_app.omniscience_viewer``),
+    # never by adding a folder to ``sys.path``: a path entry is global to the Hermes process and
+    # would let any other code's ``import omniscience_viewer`` resolve to this copy.
     here = os.path.dirname(os.path.abspath(__file__))
     for rel in ("viewer_app", "viewer"):
-        root = os.path.join(here, rel)
-        if not os.path.isdir(os.path.join(root, "omniscience_viewer")):
+        if not os.path.isdir(os.path.join(here, rel, "omniscience_viewer")):
             continue
-        if root not in sys.path:
-            sys.path.insert(0, root)
         try:
-            return importlib.import_module("omniscience_viewer.insight")
+            return importlib.import_module(f"{__name__}.{rel}.omniscience_viewer.insight")
         except Exception:
-            log.debug("omniscience: bundled insight module did not import from %s", root, exc_info=True)
+            log.debug("omniscience: bundled insight module did not import from %s", rel, exc_info=True)
     return None
 
 
@@ -490,8 +508,11 @@ def _import_history_in_background(db_path: str) -> None:
 
 
 def register(ctx):
-    global _store, _ctx
+    global _store, _ctx, _home
     _ctx = ctx
+    # Hermes binds the profile's home while register() runs; hooks and commands may later run
+    # on threads where only the launch profile's environment is visible, so keep it now.
+    _home = _resolve_hermes_home()
     db_path = _db_path()
     parent = os.path.dirname(os.path.abspath(db_path))
     if parent:

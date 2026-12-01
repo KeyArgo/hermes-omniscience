@@ -16,3 +16,17 @@ _os0.environ["OMNI_TEST_PKG_DIR"] = str(PLUGIN_DIR)
 import os as _os
 _os.environ.setdefault("OMNISCIENCE_VIEWER_AUTOSTART", "0")
 _os.environ.setdefault("OMNISCIENCE_IMPORT_HISTORY", "0")
+
+
+import pytest as _pytest
+
+
+@_pytest.fixture(autouse=True)
+def _forget_the_registered_home():
+    """register() keeps the profile home it was loaded for; one test's register must not decide
+    where the next test's recording goes."""
+    import omniscience
+
+    omniscience._home = None
+    yield
+    omniscience._home = None

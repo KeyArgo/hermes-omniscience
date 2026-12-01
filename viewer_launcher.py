@@ -499,6 +499,9 @@ def ensure_viewer(db_path: str, *, log_dir: str, autostart: bool, state_db: str 
             # The child resolves chat titles from this store; nothing else is implied.
             if state_db:
                 env["OMNISCIENCE_STATE_DB"] = str(state_db)
+                # The gateway's own HERMES_HOME names the launch profile; the child belongs to
+                # the profile whose store it was handed.
+                env["HERMES_HOME"] = os.path.dirname(os.path.abspath(str(state_db)))
             # Hermes adds its own package environment at startup (not via PYTHONPATH), so hand the
             # viewer this process's import path: it then finds fastapi/uvicorn exactly as Hermes does.
             parts = pythonpath_entries(str(bundle_dir), sys.path)
