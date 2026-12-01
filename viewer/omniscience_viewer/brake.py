@@ -76,7 +76,9 @@ class _RefuseRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-_OPENER = urllib.request.build_opener(_RefuseRedirect)
+# No proxies either: the run API is on this machine (scripts/brake.sh binds 127.0.0.1), and an
+# inherited http_proxy without a loopback bypass would receive the request, header and all.
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _RefuseRedirect)
 
 
 def _request(url: str, token: str, method: str = "GET", body: dict | None = None):

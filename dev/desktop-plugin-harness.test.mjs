@@ -202,8 +202,9 @@ describe("host layout is left to the host", () => {
     const page = registered.find(c => c.area === "routes").render();
     effects.length = 0;
     page.t();
-    const cleanups = effects.map(fn => { try { return fn(); } catch { return null; } });
-    for (const done of cleanups) { try { if (typeof done === "function") done(); } catch { /* ignore */ } }
+    // No swallowing: a leftover call to a removed helper must fail here, not pass silently.
+    const cleanups = effects.map(fn => fn());
+    for (const done of cleanups) if (typeof done === "function") done();
     ctx.dispose?.();
     expect(ctx.runAction).not.toHaveBeenCalled();
     expect(queried).toEqual([]);

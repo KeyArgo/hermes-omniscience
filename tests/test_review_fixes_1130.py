@@ -8,6 +8,8 @@ Plus the recommended one: the insight module is imported under the plugin's pack
 """
 
 import http.server
+import importlib
+import importlib.util
 import json
 import os
 import sys
@@ -158,6 +160,37 @@ def test_the_brake_still_stops_a_run_without_redirects(tmp_path):
         assert answer["ok"] is True
         assert [p for p, _ in Api.seen] == ["/v1/runs", "/v1/runs/r1/stop"]
     finally:
+        api.shutdown()
+
+
+def test_the_brake_token_never_goes_to_a_proxy(tmp_path, monkeypatch):
+    class Proxy(_Recorder):
+        seen = []
+        redirect_to = None
+
+    class Api(_Recorder):
+        seen = []
+        redirect_to = None
+
+    proxy, api = _serve(Proxy), _serve(Api)
+    try:
+        for name in ("http_proxy", "HTTP_PROXY"):
+            monkeypatch.setenv(name, f"http://127.0.0.1:{proxy.server_port}")
+        for name in ("no_proxy", "NO_PROXY"):
+            monkeypatch.delenv(name, raising=False)
+        (tmp_path / "brake.json").write_text(json.dumps(
+            {"url": f"http://127.0.0.1:{api.server_port}", "token": "secret-token"}))
+        # The opener is built at import, as in a viewer started with the proxy already set: load a
+        # private copy now rather than reloading a module other tests share.
+        spec = importlib.util.spec_from_file_location(
+            "omni_brake_under_proxy", os.path.join(ROOT, "viewer_app", "omniscience_viewer", "brake.py"))
+        fresh = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fresh)
+        fresh.stop_run(str(tmp_path), "s1")
+        assert Proxy.seen == []
+        assert Api.seen and Api.seen[0][1] == "Bearer secret-token"
+    finally:
+        proxy.shutdown()
         api.shutdown()
 
 
