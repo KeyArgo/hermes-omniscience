@@ -12,3 +12,6 @@ dist/
 viewer_app/BUILD_INFO.json
 /BUILD_INFO.json
 viewer_app/BUILD_INFO.json
+
+# Output of web/dev/interface-slice.mjs (dev screenshots), not shipped
+docs/screenshots/premium/

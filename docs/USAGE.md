@@ -1,7 +1,8 @@
 # Usage
 
-> **Applies to:** Omniscience 1.0.0 · written at commit aec782c
-> **Revised:** 2026-11-11 · **Body hash:** 38a1831e
+> **Applies to:** Omniscience 1.0.0 · written at commit 1aecef4
+> **Revised:** 2026-12-01 · **Body hash:** cb01f676
+
 
 
 
@@ -18,7 +19,7 @@ it. To try it without Hermes:
 PYTHONPATH=viewer_app python3 -m omniscience_viewer --demo
 ```
 
-The viewer is read-only and loopback-only. The page uses a per-install key that the viewer injects
+The viewer is loopback-only and opens the recording read-only. The page uses a per-install key that the viewer injects
 when it serves the page to this computer; `/omni` and the dashboard page pass the same key.
 
 ## The map

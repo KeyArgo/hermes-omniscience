@@ -855,8 +855,6 @@ def export_chats(db_path: str) -> str:
 
     roots.sort(key=earliest_ts)
 
-    parent_of = tree["parent_of"]
-
     rows = []
     for root in roots:
         scope = {root} | _descendants(root, tree)

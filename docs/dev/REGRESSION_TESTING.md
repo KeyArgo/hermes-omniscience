@@ -1,7 +1,8 @@
 # Omniscience Viewer — Regression Testing & Performance Requirements
 
-> **Applies to:** Omniscience 1.0.0 · written at commit 95e0c82
-> **Revised:** 2026-11-11 · **Body hash:** a716d567
+> **Applies to:** Omniscience 1.0.0 · written at commit 1aecef4
+> **Revised:** 2026-12-01 · **Body hash:** 7c347211
+
 
 
 
@@ -253,7 +254,7 @@ Before merging any changes to omniscience:
 - WAL file growing → check checkpoint pragmas
 - UI feels unresponsive → measure latency; don't lower polling interval
 
-**Questions?** See `PERFORMANCE_TUNING.md` for deeper technical details.
+**Questions?** See [ARCHITECTURE.md](../ARCHITECTURE.md) for how the viewer polls and serves.
 
 ---
 

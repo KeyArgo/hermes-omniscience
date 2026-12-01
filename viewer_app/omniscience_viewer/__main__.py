@@ -96,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
     from .app import create_app
 
     from .app import LOCAL_HOSTS
-    from .auth import token_path, write_token
+    from .auth import token_path
 
     token: str | None = None
     token_file: str | None = None

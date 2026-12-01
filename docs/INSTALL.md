@@ -1,7 +1,8 @@
 # Install & operate Hermes Omniscience
 
-> **Applies to:** Omniscience 1.0.0 · written at commit 126bf74
-> **Revised:** 2026-11-18 · **Body hash:** a17fe2f2
+> **Applies to:** Omniscience 1.0.0 · written at commit 1aecef4
+> **Revised:** 2026-12-01 · **Body hash:** c407e2c7
+
 
 
 
@@ -11,7 +12,8 @@
 
 Metadata-only observability for [Hermes Agent](../README.md): Hermes' own observer hooks feed a
 sanitized event stream into a local SQLite DB, which a separate viewer process renders as a live
-graph and a deterministic replay. No cloud service, no LLM calls, metadata only (see
+graph and a deterministic replay. No cloud service and metadata only; the optional `/omni insight` writeup uses the model Hermes
+already runs (see
 [SECURITY.md](SECURITY.md)).
 
 * Plugin: the repo root (stdlib only — runs inside Hermes' Python).

@@ -1,7 +1,8 @@
 # Security audit — module by module
 
-> **Applies to:** Omniscience 1.0.0 · written at commit 95e0c82
-> **Revised:** 2026-11-11 · **Body hash:** 233ce86b
+> **Applies to:** Omniscience 1.0.0 · written at commit 1aecef4
+> **Revised:** 2026-12-01 · **Body hash:** 4274ddce
+
 
 
 
@@ -24,7 +25,7 @@ We do not defend against the account owner, who can read the database directly.
 | S5 | `sanitize.py` | Nothing but allowlisted metadata reaches the database; containers are dropped, never stringified | allowlist + a "never" key list (`sanitize.py:17`); `_put` drops dict/list/object (:190); tests `test_a_container_value_never_reaches_attrs`, `test_ids_in_attrs_still_lose_credential_shapes` | **clear** |
 | S6 | `store.py` | Every database file is 0600 on every open, not only on create; WAL and shm too | `_chmod_private()` called from `_open_db()`; test `test_existing_db_is_reprivatised_on_open` | **clear** |
 | S7 | `viewer/omniscience_viewer/sources.py` | Reads only fixed roots under `$HOME`; writes only `usage.db` beside the recorder's database; keeps metadata only | roots are the five `_root(...)` constants (:351-371); the only connection opened for write is `usage_db_path()`; parsers return token counts, never message text | **clear** |
-| S8 | `dashboard/plugin_api.py` | Read-only, no write endpoint, does not create the database as a side effect | `sqlite3.connect("file:…?mode=ro")`; tests `test_reading_health_never_creates_the_database`, `test_health_reports_a_locked_database_instead_of_zero_events` | **clear** |
+| S8 | `dashboard/plugin_api.py` | Opens the recording read-only and never creates it; its write routes change only Omniscience's own settings (viewer on/off, restart, alerts) | `sqlite3.connect("file:…?mode=ro")`; tests `test_reading_health_never_creates_the_database`, `test_health_reports_a_locked_database_instead_of_zero_events` | **clear** |
 | S9 | the running service | No token, key header, query key, websocket forms, and a foreign origin, all against a real launch | live probe 2026-11-09 on 127.0.0.1:8797: `/sessions`, `/export/chats.csv` (7.3 s), `/diagnose?root=…`, `/prefs` each answer **401** without a key, **200** with `x-omni-token`, **401** with `?t=<key>`; WS **101** with `omni.<key>`, **403** with `?t=`, a wrong subprotocol, no auth, or `Origin: http://evil.example` | **clear** |
 | S10 | every module | No shell execution, and the only file write outside SQLite is the preferences file | `grep -rn "shell=True"` → no match; one `os.fdopen(fd, "w")` in `prefs.py:103` | **clear** |
 

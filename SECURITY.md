@@ -27,9 +27,11 @@ headers, environment values or credentials. Free-text fields it keeps are trunca
 through pattern-based redaction; error messages are stored only as a length.
 
 The viewer binds `127.0.0.1` by default, opens the database read-only, and guards `/api` with a
-per-install key. The recorder makes no network calls. Two opt-in features can reach the network:
-**Ask a Model** sends a metadata-only digest to a provider the user picks, and the **DGX Sparks**
-usage source polls hosts the user configures.
+per-install key. The recorder makes no network calls. Opt-in features that reach beyond the
+recording: `/omni insight` sends a metadata-only digest to the model Hermes already uses (through
+`ctx.llm`), the **brake** asks Hermes' local run API to stop a chat, **other-harness usage** reads
+token counts from the session files of harnesses you switch on, and the **DGX Sparks** usage source
+polls hosts you configure.
 
 The full threat model and collection policy are in [docs/SECURITY.md](docs/SECURITY.md). The
 module-by-module audit is in [docs/SECURITY-AUDIT.md](docs/SECURITY-AUDIT.md).

@@ -1,7 +1,8 @@
 # Omniscience documentation
 
-> **Applies to:** Omniscience 1.0.0 · written at commit aec782c
-> **Revised:** 2026-11-11 · **Body hash:** e5d4b925
+> **Applies to:** Omniscience 1.0.0 · written at commit 1aecef4
+> **Revised:** 2026-12-01 · **Body hash:** 5763a5d7
+
 
 
 
@@ -42,8 +43,6 @@ or [USAGE](USAGE.md) if you already have a recording and want to read it.
 | [DEMO](DEMO.md) | The 90-second demo script |
 | [BUG-LOG](BUG-LOG.md) | Known defects and examined non-defects |
 | [DOC-INDEX](DOC-INDEX.md) | Generated table with the build stamp of each guide |
-| [dev/PERFORMANCE_TUNING](dev/PERFORMANCE_TUNING.md) | Performance work and measured results |
-| [dev/PREVENT_POLLING_REGRESSION](dev/PREVENT_POLLING_REGRESSION.md) | The polling-interval guard |
 | [dev/REGRESSION_TESTING](dev/REGRESSION_TESTING.md) | Regression and performance requirements |
 
 ## Outside this folder

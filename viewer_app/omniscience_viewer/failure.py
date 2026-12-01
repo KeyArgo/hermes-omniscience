@@ -202,7 +202,7 @@ def _explain_one(
         if rate_limited:
             headline = "The provider refused the call (rate limit)"
             why.append(
-                f"The request was rejected with a rate limit"
+                "The request was rejected with a rate limit"
                 + (f" (HTTP {status_code})" if status_code else "")
                 + (f" on {model}" if model else "")
                 + (f" via {provider}" if provider else "")

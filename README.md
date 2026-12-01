@@ -4,7 +4,7 @@
 
 <h1 align="center">Omniscience</h1>
 
-<p align="center"><em>See what your Hermes agent is doing, live. Every step on a map, with replay. Local, private, read-only.</em></p>
+<p align="center"><em>See what your Hermes agent is doing, live. Every step on a map, with replay. Local and private.</em></p>
 
 <p align="center">
   <a href="https://github.com/KeyArgo/hermes-omniscience/actions/workflows/tests.yml"><img alt="CI" src="https://github.com/KeyArgo/hermes-omniscience/actions/workflows/tests.yml/badge.svg?branch=main"/></a>
@@ -169,8 +169,6 @@ Named modules: `__init__.py`, `sanitize.py`, `store.py`, `schema.py` for recordi
 | [docs/VERSIONING.md](docs/VERSIONING.md) | Version scheme and the documentation currency rule |
 | [docs/BUG-LOG.md](docs/BUG-LOG.md) | Known defects and examined non-defects |
 | [docs/DOC-INDEX.md](docs/DOC-INDEX.md) | Generated index with the build stamp of each guide |
-| [docs/dev/PERFORMANCE_TUNING.md](docs/dev/PERFORMANCE_TUNING.md) | Performance work and measured results |
-| [docs/dev/PREVENT_POLLING_REGRESSION.md](docs/dev/PREVENT_POLLING_REGRESSION.md) | The polling-interval guard and why it exists |
 | [docs/dev/REGRESSION_TESTING.md](docs/dev/REGRESSION_TESTING.md) | Regression and performance requirements |
 | [TESTING.md](TESTING.md) | How to run each suite, counts, and what CI runs |
 | [VERIFY.md](VERIFY.md) | A short install verification |
@@ -213,7 +211,9 @@ CI (`.github/workflows/tests.yml`) runs the Python suite on Ubuntu, macOS and Wi
 - It records Hermes sessions only. A different harness would need its own recorder writing the same schema.
 - Tool starts are not seen, only tool ends, so a tool that hangs forever does not appear until it finishes.
 - Events can be dropped under heavy load. The writer keeps a `GAP` marker so loss is visible rather than hidden.
-- The viewer is read-only and loopback only by design. There is no remote access mode.
+- The viewer is loopback only by design; there is no remote access mode. It opens the recording
+  read-only. Its few write actions save files in Omniscience's own data folder (settings, privacy
+  flags, problem bundles you preview first, which usage sources are on).
 
 The full list is in [LIMITS.md](LIMITS.md).
 

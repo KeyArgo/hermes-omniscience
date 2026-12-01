@@ -210,7 +210,6 @@ class HealthMonitor:
                 self._history.popleft()
         self._warn_memory(now, rss)
 
-        fields = (rss, peak, cpu_pct, threads, sockets, db_mb, cache_sessions)
         # Idle silence compares coarse values: a few kB of allocator jitter is not a change.
         coarse = (
             None if rss is None else round(rss),

@@ -7,7 +7,6 @@ import os
 import urllib.parse
 import socket
 import ipaddress
-from pathlib import Path
 
 from .store import EventStore
 from . import prefs

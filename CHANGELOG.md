@@ -6,7 +6,8 @@ First public release.
 
 - Metadata-only recorder for 14 Hermes observer hooks: sessions, turns, model calls, tools,
   helper agents, auxiliary calls, skill events and conversation deletes.
-- Live execution graph and deterministic replay in a local, read-only viewer on `127.0.0.1:8797`.
+- Live execution graph and deterministic replay in a local viewer on `127.0.0.1:8797` that opens the
+  recording read-only.
 - List, Map, Time, Tokens, Usage, Flame, Tools, Context, Helpers, Coverage, Latency, Concerns and
   Privacy views.
 - Plain-English triage: verdict, where the time went, failures, warnings, lost-record markers and a

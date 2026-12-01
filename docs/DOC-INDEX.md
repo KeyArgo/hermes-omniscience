@@ -19,8 +19,6 @@ Regenerate this page with `python3 scripts/docs-stamp.py --index`. Generated 202
 | [HERMES_INTEGRATION](HERMES_INTEGRATION.md) | Hermes Integration — verified hooks, payloads, limitations | Verified hook payloads and Hermes version compatibility | 2026-11-11 | current |
 | [INSTALL-CHANNELS](INSTALL-CHANNELS.md) | Omniscience install channels |  | 2026-11-14 | current |
 | [INSTALL](INSTALL.md) | Install & operate Hermes Omniscience | Install, run, upgrade and remove the plugin | 2026-11-13 | current |
-| [INTERFACE-SLICE](INTERFACE-SLICE.md) | Premium interface slice — what changed, what was measured |  | 2026-11-14 | current |
-| [INTERFACE-WORK](INTERFACE-WORK.md) | Omniscience interface work in progress |  | 2026-11-15 | current |
 | [README](README.md) | Omniscience documentation | What the plugin is, how to install it, what it looks like | 2026-11-11 | current |
 | [REFERENCE](REFERENCE.md) | Reference |  | 2026-11-13 | current |
 | [ROADMAP](ROADMAP.md) | Roadmap | What is built, what is next, what is parked | 2026-11-13 | current |
@@ -31,8 +29,6 @@ Regenerate this page with `python3 scripts/docs-stamp.py --index`. Generated 202
 | [USAGE](USAGE.md) | Usage |  | 2026-11-11 | current |
 | [USER-GUIDE](USER-GUIDE.md) | Omniscience — User Guide | How to read the viewer: views, colours, timings, exports | 2026-11-13 | current |
 | [VERSIONING](VERSIONING.md) | Versioning and documentation currency | The version scheme, the build stamp, and the documentation currency rule | 2026-11-11 | current |
-| [PERFORMANCE_TUNING](PERFORMANCE_TUNING.md) | Omniscience Performance Tuning — Completed Changes |  | 2026-11-11 | current |
-| [PREVENT_POLLING_REGRESSION](PREVENT_POLLING_REGRESSION.md) | Omniscience Polling Regression — Prevention Checklist |  | 2026-11-13 | current |
 | [REGRESSION_TESTING](REGRESSION_TESTING.md) | Omniscience Viewer — Regression Testing & Performance Requirements |  | 2026-11-11 | current |
 
 ## How the stamp works

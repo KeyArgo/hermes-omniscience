@@ -14,7 +14,9 @@ Applies to **Omniscience 1.0.0** · revised **2026-11-11**.
   hidden.
 - It is metadata-only. Prompts, conversation text, tool arguments, tool results and credentials are
   never stored by default, so the viewer cannot show them.
-- The viewer is read-only and loopback only by design. There is no remote access mode.
+- The viewer is loopback only by design; there is no remote access mode. It opens the recording
+  read-only. Its few write actions save files in Omniscience's own data folder (settings, privacy
+  flags, problem bundles you preview first, which usage sources are on).
 - Each Hermes profile has its own database. There is no cross-profile, fleet-wide view.
 - On Windows the `0600` mode on `events.db` is not applied; privacy depends on the folder's ACLs.
 

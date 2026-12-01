@@ -24,7 +24,6 @@ import json
 import logging
 import os
 import time
-from pathlib import Path
 from typing import Any, Callable, Optional
 
 from . import db as db_mod

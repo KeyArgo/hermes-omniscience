@@ -229,7 +229,6 @@ def _build_full_report(data):
     latest_provider = data['latest_provider']
     latest_prompt_tokens = data['latest_prompt_tokens']
     latest_cache_read = data['latest_cache_read']
-    latest_input_tokens = data['latest_input_tokens']
     latest_output_tokens = data['latest_output_tokens']
     latest_reasoning_tokens = data['latest_reasoning_tokens']
     earliest_prompt = data['earliest_prompt']
@@ -237,7 +236,6 @@ def _build_full_report(data):
     avg_output = data['avg_output']
     avg_count = data.get('avg_count', 0)
     last_msg_calls = data['last_msg_calls']
-    last_msg_measured = data.get('last_msg_measured')
     last_msg_tokens = data['last_msg_tokens']
     cost_status = data['cost_status']
     estimated_cost = data['estimated_cost']
@@ -326,9 +324,6 @@ def _build_full_report(data):
 def _build_light_report(data, links=None):
     failures = data['failures']
     latest_prompt_tokens = data['latest_prompt_tokens']
-    latest_cache_read = data['latest_cache_read']
-    latest_input_tokens = data['latest_input_tokens']
-    latest_output_tokens = data['latest_output_tokens']
     earliest_prompt = data['earliest_prompt']
     last_msg_calls = data['last_msg_calls']
     last_msg_measured = data.get('last_msg_measured')

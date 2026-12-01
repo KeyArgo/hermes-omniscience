@@ -264,8 +264,6 @@ class Notices:
             if effective is not None and effective not in self._platform_filter:
                 return
 
-        turn_id = ids.get("turn_id")
-
         # Remember provider and model per api_request_id (for later notices).
         api_request_id = ids.get("api_request_id")
         if kind == "llm.request" and api_request_id:
