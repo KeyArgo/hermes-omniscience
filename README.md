@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="assets/catalog/banner.png" alt="Omniscience — Live Agent Execution Graph & Replay" width="100%"/>
+</p>
+
+<p align="center">
   <img src="assets/brand/mark.svg" width="88" height="88" alt="Omniscience"/>
 </p>
 
